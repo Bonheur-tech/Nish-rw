@@ -9,7 +9,7 @@ const defaultStatus = { badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/
 
 export function DataTable({ orders }: { orders: any[] }) {
   return (
-    <div className="rounded-2xl border border-[#E4DED5]/80 bg-[#FAF8F5] p-6 shadow-sm xl:col-span-2">
+    <div className="rounded-2xl border border-[#E4DED5]/80 bg-[#FAF8F5] p-6 shadow-sm lg:col-span-2">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h3 className="font-semibold tracking-tight text-slate-900">Recent Orders</h3>

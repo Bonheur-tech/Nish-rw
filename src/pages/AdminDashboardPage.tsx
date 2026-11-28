@@ -55,14 +55,14 @@ export function AdminDashboardPage() {
             ) : (
               <>
                 <KPICards totalOrders={orders.length} totalRevenue={totalRevenue} pendingAmount={pendingAmount} />
-                <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
                   <UsersStatus totalOrders={orders.length} pendingOrders={pendingOrders.length} />
                   <MainChart totalRevenue={totalRevenue} />
                 </div>
 
-                <div className="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
                   <CategoryBarChart />
-                  <div className="xl:col-span-2">
+                  <div className="lg:col-span-2">
                     <DataTable orders={orders} />
                   </div>
                 </div>
