@@ -11,6 +11,9 @@ const navItems = [
   { name: "Settings", icon: Settings, path: "/admin/settings" },
 ];
 
+// On short windows everything shrinks so all menu items stay visible
+const SHORT = "[@media(max-height:820px)]";
+
 export function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -31,30 +34,32 @@ export function Sidebar() {
     location.pathname === path || location.pathname.startsWith(path + "/");
 
   return (
-    <aside className="w-64 bg-[#FAF8F5] border-r border-[#E4DED5]/80 hidden lg:flex flex-col fixed top-20 bottom-0 left-0 z-40">
+    <aside className="fixed bottom-0 left-0 top-20 z-40 hidden w-64 flex-col border-r border-[#E4DED5]/80 bg-[#FAF8F5] lg:flex">
       {/* Profile */}
-      <div className="px-6 pt-8 pb-6 flex flex-col items-center shrink-0">
+      <div className={`flex shrink-0 flex-col items-center px-6 pb-6 pt-8 ${SHORT}:pb-3 ${SHORT}:pt-4`}>
         <div className="relative">
-          <div className="p-1 rounded-full bg-gradient-to-br from-slate-200 via-white to-slate-200 shadow-sm">
+          <div className="rounded-full bg-gradient-to-br from-[#E4DED5] via-[#FAF8F5] to-[#E4DED5] p-1 shadow-sm">
             <img
               src="/nish_logo.jpeg"
               alt="Nish Rw"
-              className="w-20 h-20 rounded-full object-cover ring-2 ring-[#FAF8F5]"
+              className={`h-20 w-20 rounded-full object-cover ring-2 ring-[#FAF8F5] ${SHORT}:h-12 ${SHORT}:w-12`}
             />
           </div>
-          <span className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#FAF8F5]" />
+          <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-[#FAF8F5] bg-emerald-500" />
         </div>
-        <h2 className="mt-4 font-semibold text-slate-900 text-base tracking-tight">Nish Rw</h2>
-        <span className="mt-1.5 inline-flex items-center rounded-full bg-[#E9E4DC] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+        <h2 className={`mt-4 text-base font-semibold tracking-tight text-slate-900 ${SHORT}:mt-2 ${SHORT}:text-sm`}>
+          Nish Rw
+        </h2>
+        <span className={`mt-1.5 inline-flex items-center rounded-full bg-[#E9E4DC] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500 ${SHORT}:hidden`}>
           Administrator
         </span>
       </div>
 
-      <div className="mx-6 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+      <div className="mx-6 h-px shrink-0 bg-gradient-to-r from-transparent via-[#E4DED5] to-transparent" />
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-4 py-6 no-scrollbar">
-        <p className="px-3 mb-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+      <nav className={`no-scrollbar flex-1 overflow-y-auto px-4 py-6 ${SHORT}:py-3`}>
+        <p className={`mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400 ${SHORT}:hidden`}>
           Menu
         </p>
         <ul className="space-y-1">
@@ -65,7 +70,7 @@ export function Sidebar() {
               <li key={item.name}>
                 <Link
                   to={item.path}
-                  className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${SHORT}:py-1.5 ${
                     active
                       ? "bg-slate-900 text-white shadow-lg shadow-slate-900/15"
                       : "text-slate-600 hover:bg-[#F4F1EC] hover:text-slate-900"
@@ -90,7 +95,7 @@ export function Sidebar() {
       </nav>
 
       {/* Logout */}
-      <div className="shrink-0 border-t border-[#ECE7DF] p-4">
+      <div className={`shrink-0 border-t border-[#ECE7DF] p-4 ${SHORT}:p-3`}>
         <button
           onClick={handleLogout}
           disabled={loggingOut}
@@ -103,7 +108,7 @@ export function Sidebar() {
           )}
           {loggingOut ? "Logging out..." : "Log Out"}
         </button>
-        <p className="mt-3 text-center text-[11px] text-slate-400">© 2026 Nish Rw</p>
+        <p className={`mt-3 text-center text-[11px] text-slate-400 ${SHORT}:hidden`}>© 2026 Nish Rw</p>
       </div>
     </aside>
   );
