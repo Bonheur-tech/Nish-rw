@@ -67,30 +67,30 @@ export function LocationModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#E4DED5] bg-[#FAF8F5] shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-line bg-card shadow-2xl animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 p-6 pb-4">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1c2733] text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
               <MapPin className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-2xl font-bold tracking-tight text-[#1c2733]">{t("ourLocation")}</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-navy">{t("ourLocation")}</h2>
               <p className="mt-1 text-sm leading-snug text-slate-500">{storeLocation}</p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="shrink-0 rounded-full bg-[#F4F1EC] p-2 text-slate-500 transition-colors hover:bg-[#E9E4DC] hover:text-slate-900"
+            className="shrink-0 rounded-full bg-sand p-2 text-slate-500 transition-colors hover:bg-sand-strong hover:text-slate-900"
           >
             <X className="h-5 w-5" />
           </button>
@@ -98,7 +98,7 @@ export function LocationModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
         {/* Map */}
         <div className="px-6">
-          <div className="relative z-0 h-[280px] w-full overflow-hidden rounded-2xl border border-[#E4DED5] shadow-inner">
+          <div className="relative z-0 h-[280px] w-full overflow-hidden rounded-2xl border border-line shadow-inner">
             <MapContainer
               key={position.join(",")}
               center={position}
@@ -125,13 +125,13 @@ export function LocationModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
             href={directionsUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1c2733] py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition-all hover:bg-slate-800"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-navy py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition-all hover:bg-slate-800"
           >
             <Navigation className="h-4 w-4" /> Get directions
           </a>
           <button
             onClick={copyAddress}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#E4DED5] bg-[#F4F1EC] py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-[#E9E4DC]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-sand py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-sand-strong"
           >
             <Copy className="h-4 w-4" /> Copy address
           </button>

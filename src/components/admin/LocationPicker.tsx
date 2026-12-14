@@ -35,7 +35,7 @@ export function LocationPicker({
   onChange: (lat: number, lng: number) => void;
 }) {
   return (
-    <div className="relative z-0 h-[300px] w-full overflow-hidden rounded-xl border border-[#E4DED5] shadow-inner">
+    <div className="relative z-0 h-[300px] w-full overflow-hidden rounded-xl border border-line shadow-inner">
       <MapContainer center={position} zoom={15} scrollWheelZoom style={{ height: "100%", width: "100%" }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

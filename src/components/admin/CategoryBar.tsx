@@ -1,17 +1,6 @@
-import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
-
-const categories = [
-  { name: "All", image: "" },
-  { name: "Men", image: "https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=100&q=80" },
-  { name: "Women", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=100&q=80" },
-  { name: "Kids", image: "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=100&q=80" },
-  { name: "Accessories", image: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=100&q=80" },
-  { name: "Shoes", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&q=80" },
-  { name: "Toys", image: "https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=100&q=80" },
-  { name: "Bags", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=100&q=80" },
-  { name: "Baby care", image: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=100&q=80" },
-];
+import { useMemo } from "react";
+import { useProducts } from "@/hooks/useProducts";
+import { useCategories } from "@/hooks/useCategories";
 
 export function CategoryBar({
   activeCategory,
@@ -20,25 +9,21 @@ export function CategoryBar({
   activeCategory: string;
   onSelectCategory: (cat: string) => void;
 }) {
-  const [counts, setCounts] = useState<{ [key: string]: number }>({});
-
-  useEffect(() => {
-    async function fetchCounts() {
-      const { data } = await supabase.from("products").select("category");
-      if (data) {
-        const newCounts: { [key: string]: number } = { All: data.length };
-        data.forEach((p) => {
-          newCounts[p.category] = (newCounts[p.category] || 0) + 1;
-        });
-        setCounts(newCounts);
-      }
-    }
-    fetchCounts();
-  }, []);
+  const { categories: dbCategories } = useCategories();
+  const categories = [
+    { name: "All", image: "" },
+    ...dbCategories.map((c) => ({ name: c.name, image: c.image_url || "" })),
+  ];
+  const { products } = useProducts();
+  const counts = useMemo(() => {
+    const next: Record<string, number> = { All: products.length };
+    products.forEach((p) => (next[p.category] = (next[p.category] || 0) + 1));
+    return next;
+  }, [products]);
 
   return (
-    <div className="relative z-10 mb-6 w-full rounded-2xl border border-[#E4DED5]/80 bg-[#FAF8F5] shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3.5">
+    <div className="card relative z-10 mb-6 w-full">
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto px-3 py-3 sm:flex-wrap sm:px-4">
         {categories.map((cat) => {
           const active = activeCategory === cat.name;
           return (
@@ -48,7 +33,7 @@ export function CategoryBar({
               className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-medium transition-all duration-200 ${
                 active
                   ? "border-slate-900 bg-slate-900 text-white shadow-md shadow-slate-900/15"
-                  : "border-[#E4DED5] bg-[#FAF8F5] text-slate-600 hover:border-slate-300 hover:bg-[#F4F1EC] hover:text-slate-900"
+                  : "border-line bg-card text-slate-600 hover:border-slate-300 hover:bg-sand hover:text-slate-900"
               }`}
             >
               {cat.image && (
@@ -57,7 +42,7 @@ export function CategoryBar({
               {cat.name}
               <span
                 className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                  active ? "bg-white/20 text-white" : "bg-[#E9E4DC] text-slate-500"
+                  active ? "bg-white/20 text-white" : "bg-sand-strong text-slate-500"
                 }`}
               >
                 {counts[cat.name] || 0}

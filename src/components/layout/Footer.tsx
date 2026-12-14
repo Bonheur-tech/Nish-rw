@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Mail, MapPin, Phone, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { useCategories, useCategoryLabel } from "@/hooks/useCategories";
 
 const INSTAGRAM_URL = "https://www.instagram.com/nish_rw/";
 const FACEBOOK_URL = ""; // put your Facebook page link here to show the icon
@@ -27,14 +28,17 @@ const linkClass = "group inline-flex items-center gap-1 text-slate-400 transitio
 export function Footer() {
   const { t } = useLanguage();
   const { email, phone, location } = useStoreSettings();
+  const { categories } = useCategories();
+  const categoryLabel = useCategoryLabel();
+  const footerCategories = categories.slice(0, 5);
 
   return (
-    <footer className="mt-20 bg-[#1c2733] text-white">
+    <footer className="mt-20 bg-navy text-white">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-16 md:grid-cols-12 md:px-8">
         {/* Brand */}
         <div className="md:col-span-4">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-black text-[#1c2733]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-black text-navy">
               N
             </span>
             <span className="font-serif text-2xl tracking-tight">Nish Rw</span>
@@ -56,10 +60,9 @@ export function Footer() {
         <div className="md:col-span-2">
           <h4 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-white/90">{t("shop")}</h4>
           <ul className="space-y-3 text-sm">
-            <li><Link to="/shop?category=Women" className={linkClass}>{t("filterWomen")}</Link></li>
-            <li><Link to="/shop?category=Men" className={linkClass}>{t("filterMen")}</Link></li>
-            <li><Link to="/shop?category=Kids" className={linkClass}>{t("filterKids")}</Link></li>
-            <li><Link to="/shop?category=Accessories" className={linkClass}>{t("filterAcc")}</Link></li>
+            {footerCategories.map((c) => (
+              <li key={c.id}><Link to={`/shop?category=${encodeURIComponent(c.name)}`} className={linkClass}>{categoryLabel(c.name)}</Link></li>
+            ))}
             <li>
               <Link to="/shop" className={linkClass}>
                 All products <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

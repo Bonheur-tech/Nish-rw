@@ -4,15 +4,15 @@ export function UsersStatus({ totalOrders, pendingOrders }: { totalOrders: numbe
   const active = Math.max(totalOrders - pendingOrders, 0);
 
   const usersData = [
-    { name: "Completed", value: active, color: "#3b82f6" },
-    { name: "Pending", value: pendingOrders, color: "#bfdbfe" },
+    { name: "Completed", value: active, color: "#C6A87C" },
+    { name: "Pending", value: pendingOrders, color: "#D6CCBD" },
   ];
 
-  const chartData = totalOrders > 0 ? usersData.filter((d) => d.value > 0) : [{ name: "Empty", value: 1, color: "#e2e8f0" }];
+  const chartData = totalOrders > 0 ? usersData.filter((d) => d.value > 0) : [{ name: "Empty", value: 1, color: "#ECE7DF" }];
   const percentage = totalOrders > 0 ? Math.round((active / totalOrders) * 100) : 0;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-[#E4DED5]/80 bg-[#FAF8F5] p-6 shadow-sm">
+    <div className="card flex h-full flex-col p-5 sm:p-6">
       <div className="mb-4">
         <h3 className="font-semibold tracking-tight text-slate-900">Orders Status</h3>
         <p className="mt-0.5 text-xs text-slate-400">Completed vs pending orders</p>
@@ -44,7 +44,7 @@ export function UsersStatus({ totalOrders, pendingOrders }: { totalOrders: numbe
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         {usersData.map((d) => (
-          <div key={d.name} className="rounded-xl bg-[#F4F1EC] px-3 py-2.5">
+          <div key={d.name} className="rounded-xl bg-sand px-3 py-2.5">
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: d.color }} />
               {d.name}

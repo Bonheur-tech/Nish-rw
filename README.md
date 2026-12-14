@@ -1,36 +1,68 @@
-# React + TypeScript + Vite
+# Nish RW
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Online store for Nish Rwanda: a public shop (products, cart, checkout, custom hand-made orders)
+and an admin dashboard (products, categories, orders, custom orders, messages, settings).
 
-Currently, two official plugins are available:
+Built with React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query and Supabase.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Getting started
 
-## React Compiler
+1. Install: `npm install`
+2. Create `.env` next to `package.json` (see `.env.example`):
+   ```
+   VITE_SUPABASE_URL=https://<project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<publishable / anon key>
+   ```
+3. Run once in Supabase (Dashboard → SQL Editor): `supabase/setup.sql`
+   (security rules, admin list, realtime).
+   Then, also once: `supabase/variants.sql` (colour × size stock) and
+   `supabase/payments.sql` (payment number and code, set in Admin → Settings → Payment).
+4. Start: `npm run dev`. Build: `npm run build`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+On Vercel, add the same two `VITE_` variables under Project → Settings → Environment Variables.
 
-## Expanding the Oxlint configuration
+## Project structure
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/
+  App.tsx                 routes; every page except Home is loaded on demand
+  main.tsx                entry; shows a setup screen if .env is missing
+  index.css               design tokens (brand colours) and shared classes: card, field, btn-*, chip, skeleton
+  types/                  shapes of the Supabase rows
+  lib/
+    supabase.ts           Supabase client
+    realtime.ts           live updates: database changes refresh the cached data on every open page
+    sound.ts              admin notification chime (Web Audio, no files)
+    translations.ts       English / Kinyarwanda text
+  hooks/                  data access (TanStack Query): products, categories, settings, gallery, textiles, admin data
+  contexts/               language, admin notifications (sound, toast, unread badge)
+  components/
+    layout/               navbar, footer, search
+    shop/                 product card + grid (with loading skeletons)
+    cart/                 cart drawer
+    modals/               contact, location (map loads only when opened)
+    admin/                admin shell (header, sidebar, mobile menu) and managers
+  pages/
+    store/                Home, Shop, Product, Cart, Checkout, Customize
+    admin/                Login, Dashboard, Product edit, Orders, Custom orders, Messages, Settings
+supabase/
+  setup.sql               row-level security, admins table, realtime publication
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## How live updates work
 
+`useRealtimeSync` (in `lib/realtime.ts`) subscribes to Supabase realtime for each table and
+refetches the matching cached queries when a row changes. The store listens to catalogue tables;
+the admin listens to everything. New rows in `notifications` (created by checkout, the contact
+form and custom orders) also trigger a sound, a toast and a desktop notification for the admin.
 
-email:nishrwanda2026@gmail.com
-password:Nishrwanda@2026
+## Admins
+
+Only accounts listed in `public.admins` can change data. `setup.sql` adds every existing login.
+To add another admin, create the login in Supabase → Authentication, then run:
+
+```sql
+insert into public.admins (user_id) select id from auth.users where email = 'their@email.com';
+```
+
+Never put passwords in this repository.

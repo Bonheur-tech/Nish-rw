@@ -1,20 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useGallery } from "@/hooks/useStoreContent";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { Upload, X, Loader2, ImageIcon } from "lucide-react";
 
 export function GalleryManager() {
-  const [images, setImages] = useState<any[]>([]);
+  const { images } = useGallery();
+  const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
-
-  const fetchImages = async () => {
-    const { data } = await supabase.from("gallery").select("*").order("created_at", { ascending: true });
-    if (data) setImages(data);
-  };
-
-  useEffect(() => {
-    fetchImages();
-  }, []);
+  const fetchImages = () => queryClient.invalidateQueries({ queryKey: ["gallery"] });
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -53,17 +48,17 @@ export function GalleryManager() {
       toast.error("Failed to delete image: " + error.message);
     } else {
       toast.success("Image removed from gallery");
-      setImages((prev) => prev.filter((img) => img.id !== id));
+      fetchImages();
     }
   };
 
   return (
-    <div className="rounded-2xl border border-[#E4DED5]/80 bg-[#FAF8F5] p-6 shadow-sm">
+    <div className="card !rounded-3xl p-5 sm:p-7">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl font-semibold tracking-tight text-slate-900">Homepage Gallery</h2>
-            <span className="rounded-full bg-[#E9E4DC] px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+            <span className="rounded-full bg-sand-strong px-2.5 py-0.5 text-xs font-semibold text-slate-600">
               {images.length}
             </span>
           </div>
@@ -82,21 +77,21 @@ export function GalleryManager() {
       </div>
 
       {images.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-[#E4DED5] bg-[#F4F1EC]/50 py-14 text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FAF8F5] text-slate-400 shadow-sm">
+        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-line bg-sand/50 py-14 text-center">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-card text-slate-400 shadow-sm">
             <ImageIcon className="h-6 w-6" />
           </div>
           <p className="text-sm font-medium text-slate-700">No images in gallery yet</p>
           <p className="mt-1 text-xs text-slate-400">Upload some to show them on the homepage.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
           {images.map((img) => (
             <div key={img.id} className="group relative aspect-square">
               <img
                 src={img.image_url}
                 alt="Gallery"
-                className="h-full w-full rounded-xl border border-[#E4DED5] object-cover"
+                className="h-full w-full rounded-xl border border-line object-cover"
               />
 
               {/* Red X button, always visible */}

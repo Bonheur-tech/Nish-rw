@@ -28,3 +28,4 @@ dist-ssr
 .env.*
 !.env.example
 src_backup_before_colors
+*.tsbuildinfo

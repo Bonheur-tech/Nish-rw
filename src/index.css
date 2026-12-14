@@ -1,41 +1,135 @@
-@import 'leaflet/dist/leaflet.css';
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens: the Nish RW palette                                  */
+/* ------------------------------------------------------------------ */
 @theme {
-  --color-background: #F0ECE6;
+  --color-background: #F0ECE6;   /* page */
   --color-foreground: #1A1A1A;
-  --color-card: #FAF8F5;
+  --color-card: #FAF8F5;         /* cards, inputs, drawers */
+  --color-sand: #F4F1EC;         /* hover / subtle fill */
+  --color-sand-strong: #E9E4DC;  /* chips, avatars */
   --color-muted: #E8E3DB;
-  --color-accent: #C6A87C;
+  --color-line: #E4DED5;         /* borders */
+  --color-line-soft: #ECE7DF;    /* dividers */
+  --color-accent: #C6A87C;       /* gold */
+  --color-accent-dark: #A88B5E;
+  --color-ink: #0F172A;          /* primary buttons / text (slate-900) */
+  --color-navy: #1C2733;         /* footer, hero card, contact modal */
+
   --font-serif: "Playfair Display", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 18px 40px -12px rgb(15 23 42 / 0.18);
+
+  --animate-fade-in: fadeIn 0.25s ease-out both;
+  --animate-fade-up: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-right: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-left: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pop-in: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-ring: ring 0.9s ease-in-out;
 }
 
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Ends on transform: none so fixed children (modals) stay viewport-relative */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes slideInRight { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes slideInLeft { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.96) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes ring {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-4deg); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
 @layer base {
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 { @apply font-serif; }
   img { @apply select-none; }
+  ::selection { background: rgb(198 168 124 / 0.35); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  input, select, textarea, button { font: inherit; }
 }
 
-/* Page entrance. Ends on transform: none so fixed children (modals) stay viewport-relative */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+/* ------------------------------------------------------------------ */
+/* Reusable components                                                 */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line/80 bg-card shadow-[var(--shadow-soft)];
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400;
+    @apply focus:border-accent focus:ring-4 focus:ring-accent/15;
+  }
+  .field-label {
+    @apply mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700;
+  }
+
+  .btn, .btn-primary, .btn-accent, .btn-secondary, .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-ink text-white shadow-md shadow-slate-900/15 hover:bg-slate-800;
+  }
+  .btn-accent {
+    @apply bg-accent text-white shadow-md shadow-accent/30 hover:bg-accent-dark;
+  }
+  .btn-secondary {
+    @apply border border-line bg-card text-slate-700 hover:border-slate-300 hover:bg-sand hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply border border-red-100 bg-red-50 text-red-600 hover:bg-red-100;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-sand-strong hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30;
+  }
+
+  .chip {
+    @apply inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-card px-4 py-2 text-sm font-medium text-slate-600 transition-all hover:border-slate-300 hover:bg-sand hover:text-slate-900;
+  }
+  .chip-active {
+    @apply border-ink bg-ink text-white shadow-md shadow-slate-900/15 hover:border-ink hover:bg-ink hover:text-white;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset;
+  }
+
+  .skeleton {
+    @apply animate-shimmer rounded-xl;
+    background: linear-gradient(90deg, #E9E4DC 25%, #F4F1EC 50%, #E9E4DC 75%);
+    background-size: 200% 100%;
+  }
+
+  .overlay {
+    @apply fixed inset-0 bg-slate-900/40 backdrop-blur-sm animate-fade-in;
+  }
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
+/* Page entrance */
+.animate-fade-up { animation: var(--animate-fade-up); }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up { animation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
 
-/* Custom scrollbar */
+/* Scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #C6A87C; border-radius: 4px; }

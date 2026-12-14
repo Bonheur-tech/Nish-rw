@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList, Cell } from "recharts";
-import { supabase } from "@/lib/supabase";
+import { useProducts } from "@/hooks/useProducts";
 
-const COLORS = ["#3b82f6", "#6366f1", "#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#64748b"];
+// Brand palette: gold, ink and warm neutrals.
+const COLORS = ["#C6A87C", "#0F172A", "#A88B5E", "#475569", "#D9C29F", "#1E293B", "#8C7350", "#94A3B8"];
 
 const VerticalLabel = (props: any) => {
   const { x, y, width, height, value } = props;
@@ -24,24 +25,15 @@ const VerticalLabel = (props: any) => {
 };
 
 export function CategoryBarChart() {
-  const [data, setData] = useState<any[]>([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const { data: products } = await supabase.from("products").select("category");
-      if (products) {
-        const counts = products.reduce((acc: any, p: any) => {
-          acc[p.category] = (acc[p.category] || 0) + 1;
-          return acc;
-        }, {});
-        setData(Object.keys(counts).map((key) => ({ name: key, count: counts[key] })));
-      }
-    }
-    fetchData();
-  }, []);
+  const { products } = useProducts();
+  const data = useMemo(() => {
+    const counts = new Map<string, number>();
+    products.forEach((p) => counts.set(p.category, (counts.get(p.category) || 0) + 1));
+    return [...counts].map(([name, count]) => ({ name, count }));
+  }, [products]);
 
   return (
-    <div className="h-full rounded-2xl border border-[#E4DED5]/80 bg-[#FAF8F5] p-6 shadow-sm">
+    <div className="card h-full min-w-0 p-5 sm:p-6">
       <div className="mb-6">
         <h3 className="font-semibold tracking-tight text-slate-900">Products by Category</h3>
         <p className="mt-0.5 text-xs text-slate-400">Inventory distribution across your store</p>

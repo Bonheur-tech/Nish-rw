@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartItem, Product } from "@/types";
+import { stockOf } from "@/lib/variants";
 
 interface CartState {
   items: CartItem[];
@@ -17,10 +18,10 @@ interface CartState {
   totalPrice: () => number;
 }
 
-// Never let a quantity go above the available stock (if stock is known)
-const cap = (qty: number, item: unknown) => {
-  const stock = Number((item as any)?.stock);
-  return Number.isFinite(stock) && stock > 0 ? Math.min(qty, stock) : qty;
+// Never let a quantity go above the stock of that exact colour + size (when it is known).
+const cap = (qty: number, item: Product, size: string, color: string) => {
+  const stock = stockOf(item, color, size);
+  return stock > 0 ? Math.min(qty, stock) : qty;
 };
 
 const same = (i: CartItem, id: string, size: string, color: string) =>
@@ -38,14 +39,14 @@ export const useCartStore = create<CartState>()(
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i === existing ? { ...i, quantity: cap(i.quantity + quantity, i) } : i
+                i === existing ? { ...i, quantity: cap(i.quantity + quantity, i, size, color) } : i
               ),
             };
           }
           return {
             items: [
               ...state.items,
-              { ...product, quantity: cap(quantity, product), selectedSize: size, selectedColor: color },
+              { ...product, quantity: cap(quantity, product, size, color), selectedSize: size, selectedColor: color },
             ],
           };
         });
@@ -60,7 +61,7 @@ export const useCartStore = create<CartState>()(
           return;
         }
         set((state) => ({
-          items: state.items.map((i) => (same(i, id, size, color) ? { ...i, quantity: cap(quantity, i) } : i)),
+          items: state.items.map((i) => (same(i, id, size, color) ? { ...i, quantity: cap(quantity, i, size, color) } : i)),
         }));
       },
 
@@ -76,14 +77,14 @@ export const useCartStore = create<CartState>()(
             return {
               items: state.items
                 .filter((i) => i !== current)
-                .map((i) => (i === target ? { ...i, quantity: cap(i.quantity + current.quantity, i) } : i)),
+                .map((i) => (i === target ? { ...i, quantity: cap(i.quantity + current.quantity, i, newSize, newColor) } : i)),
             };
           }
 
           // Otherwise just swap the variant
           return {
             items: state.items.map((i) =>
-              i === current ? { ...i, selectedSize: newSize, selectedColor: newColor } : i
+              i === current ? { ...i, selectedSize: newSize, selectedColor: newColor, quantity: cap(i.quantity, i, newSize, newColor) } : i
             ),
           };
         });
